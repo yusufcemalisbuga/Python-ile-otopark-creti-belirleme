@@ -1,15 +1,8 @@
 from decimal import Decimal
-import importlib.util
-from pathlib import Path
 
 import pytest
 
-SPEC = importlib.util.spec_from_file_location(
-    "parking_fee", Path(__file__).parents[1] / "Code"
-)
-parking = importlib.util.module_from_spec(SPEC)
-assert SPEC and SPEC.loader
-SPEC.loader.exec_module(parking)
+from parking_fee import calculate_fee
 
 
 @pytest.mark.parametrize(("hours", "expected"), [
@@ -17,9 +10,14 @@ SPEC.loader.exec_module(parking)
     (23, "14"), (24, "15"), (25, "16"), (48, "30"),
 ])
 def test_calculate_fee(hours, expected):
-    assert parking.calculate_fee(hours) == Decimal(expected)
+    assert calculate_fee(hours) == Decimal(expected)
 
 
 def test_negative_hours_rejected():
     with pytest.raises(ValueError):
-        parking.calculate_fee(-1)
+        calculate_fee(-1)
+
+
+def test_non_integer_hours_rejected():
+    with pytest.raises(TypeError):
+        calculate_fee(1.5)
