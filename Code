@@ -1,22 +1,4 @@
-from decimal import Decimal
-
-
-def calculate_fee(hours: int) -> Decimal:
-    """Calculate parking fees using 15 units per full day.
-
-    Remaining hours cost 1 unit/hour for the first five hours, then 0.5.
-    """
-    if isinstance(hours, bool) or not isinstance(hours, int):
-        raise TypeError("hours must be an integer")
-    if hours < 0:
-        raise ValueError("hours must not be negative")
-
-    days, remaining_hours = divmod(hours, 24)
-    if remaining_hours <= 5:
-        remainder_fee = Decimal(remaining_hours)
-    else:
-        remainder_fee = Decimal(5) + Decimal(remaining_hours - 5) * Decimal("0.5")
-    return Decimal(days * 15) + remainder_fee
+from parking_fee import calculate_fee
 
 
 def main() -> None:
