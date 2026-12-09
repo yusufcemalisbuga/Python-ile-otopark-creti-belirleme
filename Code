@@ -1,11 +1,31 @@
-#
- 
-saat = int(input("Lütfen saat giriniz: "))
-toplam = 0
-if(saat >= 24):
-    toplam = int(saat/24)*15 + (saat%24)*0.5 #int koyma sebebimiz tam sayı değeri almak içindir.
-elif(saat <= 5):
-    toplam = saat * 1
-else:
-    toplam = 5 + (saat-5)*0.5
-print(toplam)
+from decimal import Decimal
+
+
+def calculate_fee(hours: int) -> Decimal:
+    """Calculate parking fees using 15 units per full day.
+
+    Remaining hours cost 1 unit/hour for the first five hours, then 0.5.
+    """
+    if isinstance(hours, bool) or not isinstance(hours, int):
+        raise TypeError("hours must be an integer")
+    if hours < 0:
+        raise ValueError("hours must not be negative")
+
+    days, remaining_hours = divmod(hours, 24)
+    if remaining_hours <= 5:
+        remainder_fee = Decimal(remaining_hours)
+    else:
+        remainder_fee = Decimal(5) + Decimal(remaining_hours - 5) * Decimal("0.5")
+    return Decimal(days * 15) + remainder_fee
+
+
+def main() -> None:
+    try:
+        hours = int(input("Park süresini saat olarak giriniz: "))
+        print(f"Toplam ücret: {calculate_fee(hours):.2f}")
+    except (ValueError, TypeError) as exc:
+        print(f"Geçersiz giriş: {exc}")
+
+
+if __name__ == "__main__":
+    main()
